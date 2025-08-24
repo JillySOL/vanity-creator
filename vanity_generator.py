@@ -53,34 +53,36 @@ def generate_vanity_address(start_pattern, end_pattern):
     ]
     
     try:
-        # Start the process
-        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        # Start the process with unbuffered output
+        process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, 
+                                 text=True, bufsize=1, universal_newlines=True)
         
-        # Monitor progress
+        # Monitor progress from combined stdout/stderr
         start_time = time.time()
         last_update = start_time
         
         while True:
-            output = process.stderr.readline()
+            output = process.stdout.readline()
             if output == '' and process.poll() is not None:
                 break
             
             if output:
-                # Show progress updates
-                if 'Searched' in output:
-                    current_time = time.time()
-                    if current_time - last_update >= 2:  # Update every 2 seconds
-                        print(f"   {output.strip()}")
-                        last_update = current_time
+                output = output.strip()
+                # Show all output for debugging
+                print(f"   {output}")
+                
+                # Check if we found a match
+                if 'Wrote keypair to' in output:
+                    print("✅ Vanity address found!")
+                    break
         
         # Wait for completion
         stdout, stderr = process.communicate()
         
         if process.returncode == 0:
-            print("✅ Vanity address found!")
             return True
         else:
-            print(f"❌ Error generating address: {stderr}")
+            print(f"❌ Error generating address: {stdout}")
             return False
             
     except KeyboardInterrupt:

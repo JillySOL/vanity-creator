@@ -1,0 +1,12 @@
+# Solana Vanity Address Generator
+# No external Python packages required - uses only standard library
+# Requires Solana CLI tools to be installed separately
+
+# Python 3.6+ required
+# Standard library modules used:
+# - subprocess
+# - json
+# - os
+# - sys
+# - time
+# - pathlib
